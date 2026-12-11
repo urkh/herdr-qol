@@ -23,20 +23,39 @@ A persistent **Guake / Yakuake**-style floating dropdown terminal toggled with `
 
 ---
 
+### [`workspace-branch`](./workspace-branch)
+
+A compact bottom-toolbar pill showing the active space/pane's **Git branch**, **worktree badge (`WT`)**, and **quick Git status** (`•dirty`, `↑ahead`, `↓behind`), with a click popup to view and switch Git worktrees.
+
+* **Live branch & quick status:** hides automatically outside Git repositories and pauses polling while the window is hidden.
+* **Worktree awareness:** detects linked Git worktrees (`--git-dir` vs `--git-common-dir`) and displays a `WT` badge.
+* **1-click worktree switcher:** lists `git worktree list` checkouts to switch or open a Space, or open Herdr's native **New worktree** / **Remove...** dialogs.
+* **Remote SSH compatible:** runs `git` via `exec(..., { cwd, on: machine })`.
+
+![Workspace Branch](workspace-branch/preview_2.png)
+
+→ Full instructions: [`workspace-branch/README.md`](./workspace-branch/README.md) · [`workspace-branch/RECIPE.md`](./workspace-branch/RECIPE.md)
+
+---
+
 ## Quick Install
 
-Copy any mod's `mods/<name>` folder into `~/.config/herdr-app/mods/`:
+Clone the repo and copy any mod's `mods/<name>` folder into `~/.config/herdr-app/mods/`:
 
 ```bash
 git clone https://github.com/urkh/herdr-qol.git
 cp -r herdr-qol/guake-terminal/mods/guake-terminal ~/.config/herdr-app/mods/
+cp -r herdr-qol/workspace-branch/mods/workspace-branch ~/.config/herdr-app/mods/
 ```
 
-Merge the shortcuts from that mod's `keys.json` (for example, `"f12": "mod.open:guake-terminal"` inside `"global"`) into `~/.config/herdr-app/keys.json`, then verify:
+Verify each installed mod:
 
 ```bash
 herdr-app check ~/.config/herdr-app/mods/guake-terminal
+herdr-app check ~/.config/herdr-app/mods/workspace-branch
 ```
+
+See each mod's own `README.md` for `keys.json` shortcuts (`guake-terminal`) or layout placement (`workspace-branch`).
 
 ---
 
@@ -44,17 +63,21 @@ herdr-app check ~/.config/herdr-app/mods/guake-terminal
 
 ```text
 herdr-qol/
+├── .github/
+│   └── workflows/
 ├── README.md
-└── guake-terminal/
+├── guake-terminal/
+│   ├── README.md
+│   ├── RECIPE.md
+│   ├── keys.json
+│   ├── preview.png
+│   └── mods/
+│       └── guake-terminal/
+└── workspace-branch/
     ├── README.md
     ├── RECIPE.md
-    ├── keys.json
     ├── preview.png
+    ├── preview_2.png
     └── mods/
-        └── guake-terminal/
-            ├── mod.json
-            ├── main.js
-            ├── config.js
-            ├── geometry.js
-            └── terminal.js
+        └── workspace-branch/
 ```

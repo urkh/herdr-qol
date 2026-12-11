@@ -1,0 +1,11 @@
+{
+  "place": "none",
+  "palette": [
+    {
+      "title": "Workspace Branch: Worktrees",
+      "command": "mod.open",
+      "args": { "name": "workspace-branch" },
+      "words": "git branch worktree status"
+    }
+  ]
+}
