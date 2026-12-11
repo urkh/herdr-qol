@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]*.[0-9]*.[0-9]*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "SemVer bump (when triggered manually)"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JSON and JS syntax
+        run: |
+          while IFS= read -r -d '' f; do
+            python3 -m json.tool "$f" > /dev/null
+          done < <(find . -name '*.json' -not -path './.git/*' -print0)
+          while IFS= read -r -d '' f; do
+            node --check "$f"
+          done < <(find . -name '*.js' -not -path './.git/*' -print0)
+
+      - name: Resolve or create SemVer tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          latest=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+          bump="${{ inputs.bump }}"
+
+          if [ -z "$latest" ]; then
+            if [ "$bump" = "major" ]; then
+              next="v1.0.0"
+            else
+              next="v0.1.0"
+            fi
+          else
+            ver="${latest#v}"
+            IFS='.' read -r major minor patch <<< "$ver"
+            case "$bump" in
+              major) next="v$((major + 1)).0.0" ;;
+              minor) next="v${major}.$((minor + 1)).0" ;;
+              patch) next="v${major}.${minor}.$((patch + 1))" ;;
+            esac
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$next" -m "Release $next"
+          git push origin "$next"
+          echo "name=$next" >> "$GITHUB_OUTPUT"
+
+      - name: Package mods and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          mkdir -p dist
+          for dir in */mods; do
+            mod="${dir%/mods}"
+            (
+              cd "$mod"
+              files=(mods)
+              for f in keys.json README.md RECIPE.md; do
+                [ -f "$f" ] && files+=("$f")
+              done
+              previews=(preview*.png)
+              [ ${#previews[@]} -gt 0 ] && files+=("${previews[@]}")
+              zip -r "../dist/${mod}-${TAG}.zip" "${files[@]}"
+            )
+          done
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip --title "$TAG" --generate-notes
+          fi
