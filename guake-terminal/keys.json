@@ -1,0 +1,5 @@
+{
+  "global": {
+    "f12": "mod.open:guake-terminal"
+  }
+}

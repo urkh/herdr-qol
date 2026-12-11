@@ -1,0 +1,15 @@
+{
+  "place": "none",
+  "overlay": {
+    "width": 2,
+    "height": 2
+  },
+  "palette": [
+    {
+      "title": "Guake Terminal: Toggle",
+      "command": "mod.open",
+      "args": { "name": "guake-terminal" },
+      "words": "guake yakuake dropdown floating quick terminal f12"
+    }
+  ]
+}
